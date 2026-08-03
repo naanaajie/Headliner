@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Headline Desk — title suggestions for your article</title>
+<style>
+  :root {
+    --ink:        #1a1a1a;
+    --ink-soft:   #565248;
+    --paper:      #faf8f3;
+    --line:       #d9d3c7;
+    --mark:       #b8442e;   /* proof-mark red, used only for the editor's mark */
+    --mark-soft:  #f0e2dd;
+    --accent-sub: #2f5d50;   /* substack green */
+    --accent-x:   #1c2b3a;   /* x navy */
+    --accent-med: #6a4a2b;   /* medium brown */
+    --focus:      #2f5d50;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 56px 24px 96px;
+  }
+
+  /* ---- Masthead ---- */
+  header { border-bottom: 2px solid var(--ink); padding-bottom: 18px; margin-bottom: 8px; }
+
+  .eyebrow {
+    font-family: "SF Mono", "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin: 0 0 10px;
+  }
+
+  h1 {
+    font-size: clamp(30px, 6vw, 46px);
+    line-height: 1.02;
+    margin: 0;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+
+  .sub {
+    margin: 14px 0 0;
+    color: var(--ink-soft);
+    font-size: 16px;
+    max-width: 52ch;
+  }
+
+  /* ---- Composer ---- */
+  .composer { margin-top: 40px; }
+
+  label.field-label {
+    display: block;
+    font-family: "SF Mono", "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 10px;
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 220px;
+    resize: vertical;
+    padding: 18px 20px;
+    background: #fffdf9;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    font-family: inherit;
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--ink);
+  }
+  textarea:focus {
+    outline: none;
+    border-color: var(--focus);
+    box-shadow: 0 0 0 3px rgba(47, 93, 80, 0.14);
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+
+  .count {
+    font-family: "SF Mono", "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-size: 12px;
+    color: var(--ink-soft);
+  }
+
+  button.run {
+    appearance: none;
+    border: none;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    padding: 13px 26px;
+    border-radius: 2px;
+    cursor: pointer;
+    letter-spacing: 0.01em;
+    transition: transform 0.08s ease, background 0.2s ease;
+  }
+  button.run:hover:not(:disabled) { background: #000; }
+  button.run:active:not(:disabled) { transform: translateY(1px); }
+  button.run:disabled { opacity: 0.5; cursor: not-allowed; }
+  button.run:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+  /* ---- Status ---- */
+  .status {
+    margin-top: 28px;
+    font-size: 15px;
+    color: var(--ink-soft);
+    min-height: 22px;
+  }
+  .status.error {
+    color: var(--mark);
+    background: var(--mark-soft);
+    border-left: 3px solid var(--mark);
+    padding: 12px 16px;
+    border-radius: 2px;
+  }
+
+  /* ---- Results ---- */
+  .results { margin-top: 40px; }
+
+  .platform { margin-bottom: 44px; }
+
+  .platform-head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 8px;
+    margin-bottom: 18px;
+  }
+  .platform-name {
+    font-family: "SF Mono", "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+  .platform-name.substack { color: var(--accent-sub); }
+  .platform-name.x        { color: var(--accent-x); }
+  .platform-name.medium   { color: var(--accent-med); }
+  .platform-note { font-size: 13px; color: var(--ink-soft); }
+
+  .card {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px 16px;
+    padding: 16px 0;
+    border-bottom: 1px dashed var(--line);
+    align-items: start;
+  }
+  .card:last-child { border-bottom: none; }
+
+  .title-text {
+    font-size: 21px;
+    line-height: 1.28;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    grid-column: 1;
+  }
+  .rationale {
+    grid-column: 1;
+    font-size: 14px;
+    color: var(--ink-soft);
+    font-style: italic;
+  }
+  .char {
+    font-family: "SF Mono", "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-size: 11px;
+    color: var(--ink-soft);
+    margin-top: 4px;
+  }
+
+  .copy {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    appearance: none;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink-soft);
+    font-family: "SF Mono", "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 7px 12px;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .copy:hover { border-color: var(--ink); color: var(--ink); }
+  .copy.copied { border-color: var(--accent-sub); color: var(--accent-sub); }
+  .copy:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+  /* ---- Needs-check note ---- */
+  .checknote {
+    margin-top: 12px;
+    background: var(--mark-soft);
+    border-left: 3px solid var(--mark);
+    padding: 14px 18px;
+    border-radius: 2px;
+    font-size: 14px;
+  }
+  .checknote h3 {
+    margin: 0 0 6px;
+    font-family: "SF Mono", "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--mark);
+  }
+  .checknote ul { margin: 0; padding-left: 18px; }
+  .checknote li { margin: 3px 0; }
+
+  footer {
+    margin-top: 64px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+
+  /* spinner */
+  .dot {
+    display: inline-block;
+    width: 7px; height: 7px;
+    margin-right: 3px;
+    border-radius: 50%;
+    background: var(--ink-soft);
+    animation: pulse 1.1s infinite ease-in-out both;
+  }
+  .dot:nth-child(2) { animation-delay: 0.16s; }
+  .dot:nth-child(3) { animation-delay: 0.32s; }
+  @keyframes pulse { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dot { animation: none; opacity: 0.6; }
+    button.run:active { transform: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <p class="eyebrow">Headline Desk</p>
+      <h1>Paste your article.<br />Get titles worth clicking.</h1>
+      <p class="sub">
+        Three sets of English headlines — tuned separately for Substack, X, and Medium —
+        built on patterns that earn clicks without baiting the reader.
+      </p>
+    </header>
+
+    <section class="composer">
+      <label class="field-label" for="article">Your article</label>
+      <textarea
+        id="article"
+        placeholder="Paste the full text of your article here. The more it has to work with, the sharper the titles."
+        aria-label="Article text"></textarea>
+
+      <div class="row">
+        <span class="count" id="count">0 characters</span>
+        <button class="run" id="run">Generate titles</button>
+      </div>
+
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="results" id="results" aria-live="polite"></section>
+
+    <footer>
+      Titles are suggestions, not facts. Anything flagged under
+      <strong>Check before using</strong> should be verified against your source.
+    </footer>
+  </div>
+
+<script>
+  const $article = document.getElementById("article");
+  const $count   = document.getElementById("count");
+  const $run     = document.getElementById("run");
+  const $status  = document.getElementById("status");
+  const $results = document.getElementById("results");
+
+  const PLATFORM_META = {
+    substack: { label: "Substack", note: "Newsletter / curiosity-gap" },
+    x:        { label: "X",        note: "Short, punchy, shareable" },
+    medium:   { label: "Medium",   note: "SEO + readability" }
+  };
+
+  $article.addEventListener("input", () => {
+    const n = $article.value.length;
+    $count.textContent = n.toLocaleString() + (n === 1 ? " character" : " characters");
+  });
+
+  $run.addEventListener("click", generate);
+  // Cmd/Ctrl+Enter to run
+  $article.addEventListener("keydown", (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === "Enter") generate();
+  });
+
+  function setStatus(msg, isError) {
+    $status.className = "status" + (isError ? " error" : "");
+    $status.innerHTML = msg;
+  }
+
+  function loadingStatus() {
+    setStatus('<span class="dot"></span><span class="dot"></span><span class="dot"></span> Reading your article and drafting titles…', false);
+  }
+
+  async function generate() {
+    const article = $article.value.trim();
+    $results.innerHTML = "";
+
+    if (article.length < 80) {
+      setStatus("Paste a bit more of the article first — the titles need something to grab onto.", true);
+      return;
+    }
+
+    $run.disabled = true;
+    loadingStatus();
+
+    try {
+      const res = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ article })
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        setStatus(data.error || "Something went wrong. Try again.", true);
+        return;
+      }
+
+      setStatus("", false);
+      render(data);
+    } catch (err) {
+      setStatus("Couldn't reach the server. Is it running? (" + err.message + ")", true);
+    } finally {
+      $run.disabled = false;
+    }
+  }
+
+  function render(data) {
+    const frag = document.createDocumentFragment();
+
+    ["substack", "x", "medium"].forEach((key) => {
+      const list = Array.isArray(data[key]) ? data[key] : [];
+      if (!list.length) return;
+
+      const meta = PLATFORM_META[key];
+      const section = document.createElement("div");
+      section.className = "platform";
+
+      const head = document.createElement("div");
+      head.className = "platform-head";
+      head.innerHTML =
+        '<span class="platform-name ' + key + '">' + meta.label + '</span>' +
+        '<span class="platform-note">' + meta.note + '</span>';
+      section.appendChild(head);
+
+      list.forEach((item) => {
+        const title = (item.title || "").trim();
+        if (!title) return;
+
+        const card = document.createElement("div");
+        card.className = "card";
+
+        const t = document.createElement("div");
+        t.className = "title-text";
+        t.textContent = title;
+
+        const r = document.createElement("div");
+        r.className = "rationale";
+        r.textContent = item.rationale || "";
+
+        const c = document.createElement("div");
+        c.className = "char";
+        c.textContent = title.length + " chars";
+
+        const btn = document.createElement("button");
+        btn.className = "copy";
+        btn.textContent = "Copy";
+        btn.addEventListener("click", () => {
+          navigator.clipboard.writeText(title).then(() => {
+            btn.textContent = "Copied";
+            btn.classList.add("copied");
+            setTimeout(() => {
+              btn.textContent = "Copy";
+              btn.classList.remove("copied");
+            }, 1400);
+          });
+        });
+
+        card.appendChild(t);
+        card.appendChild(btn);
+        card.appendChild(r);
+        card.appendChild(c);
+        section.appendChild(card);
+      });
+
+      frag.appendChild(section);
+    });
+
+    // needs_check
+    const checks = Array.isArray(data.needs_check)
+      ? data.needs_check.filter((s) => s && s.trim())
+      : [];
+    if (checks.length) {
+      const box = document.createElement("div");
+      box.className = "checknote";
+      const ul = checks.map((c) => "<li>" + escapeHtml(c) + "</li>").join("");
+      box.innerHTML = "<h3>Check before using</h3><ul>" + ul + "</ul>";
+      frag.appendChild(box);
+    }
+
+    $results.appendChild(frag);
+  }
+
+  function escapeHtml(s) {
+    return String(s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+</script>
+</body>
+</html>
